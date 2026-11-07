@@ -1,0 +1,10 @@
+# Compiled files
+*.o
+kernel.elf
+iso/boot/kernel.elf
+
+# Generated ISO image
+os.iso
+
+# QEMU debug log
+logQ.txt
