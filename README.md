@@ -2,7 +2,7 @@
 
 **Module:** Operating Systems
 
-**Repository:** `worksheet2_25060302`
+**Repository:** `worksheet2_25060302`  
 **Student:** UWE Bristol — BSc (Hons) Computer Science
 
 ## Project Overview
@@ -72,8 +72,143 @@ This confirmed that the kernel executed the expected Assembly instruction.
 
 ---
 
-## Part 1 — Remaining Tasks
+### Task 2 — Calling C Functions from Assembly
 
-- [ ] Task 2 — Calling C functions from Assembly
+The objective of this task was to extend the kernel so that it could execute C functions called from the Assembly loader.
+
+#### Implementation
+
+The kernel was extended to support both Assembly and C source files.
+
+The following changes were made:
+
+- `source/loader.asm` was extended to initialise a stack and transfer control to the C kernel.
+- `source/kmain.c` contains the C functions and their tests.
+- `source/link.ld` was updated to organise the kernel's executable and writable memory sections.
+- `Makefile` was extended to compile the C source, assemble the loader, link both object files and generate the bootable ISO.
+
+#### Initialising the Stack
+
+C functions require a valid stack for function calls and local data.
+
+A 4 KB stack was reserved in the Assembly loader using `resb`:
+
+```asm
+KERNEL_STACK_SIZE equ 4096
+
+section .bss
+align 4
+kernel_stack:
+    resb KERNEL_STACK_SIZE
+```
+
+The stack pointer was then initialised:
+
+```asm
+mov esp, kernel_stack + KERNEL_STACK_SIZE
+```
+
+The stack grows towards lower memory addresses, so ESP is initially set to the end of the reserved stack region.
+
+#### Transferring Control to C
+
+The Assembly loader declares the C kernel function as an external symbol:
+
+```asm
+extern kmain
+```
+
+After initialising the stack, it calls the C function:
+
+```asm
+call kmain
+```
+
+This transfers execution from the Assembly loader to the C kernel.
+
+#### C Functions Implemented
+
+Three C functions were implemented.
+
+**1. Sum of three numbers**
+
+```c
+int sum_of_three(int arg1, int arg2, int arg3)
+{
+    return arg1 + arg2 + arg3;
+}
+```
+
+This function adds three integer arguments and returns their sum.
+
+**2. Multiplication of two numbers**
+
+```c
+int multiply_two(int a, int b)
+{
+    return a * b;
+}
+```
+
+This function multiplies two integers.
+
+**3. Even number check**
+
+```c
+int is_even(int number)
+{
+    return (number & 1) == 0;
+}
+```
+
+This function uses a bitwise AND operation to determine whether an integer is even.
+
+#### Testing and Verification
+
+The functions were called from `kmain()` and their results were stored in volatile global variables so that they could be inspected during debugging.
+
+The following test cases were used:
+
+| Function | Input | Expected result |
+|---|---|---:|
+| `sum_of_three` | 1, 2, 3 | 6 |
+| `multiply_two` | 4, 5 | 20 |
+| `is_even` | 8 | 1 |
+| `is_even` | 7 | 0 |
+
+GDB was used to inspect the results stored in memory after the C functions executed.
+
+All four results matched the expected values, confirming that the C functions executed correctly.
+
+The updated ISO was also tested using QEMU. GRUB successfully recognised and loaded the kernel.
+
+#### Screenshots
+
+**Assembly stack initialisation**
+
+![Task 2 loader stack](screenshots/12-task2-loader-stack.png)
+
+**C functions implementation**
+
+![Task 2 C functions](screenshots/13-task2-c-functions.png)
+
+**Successful build**
+
+![Task 2 build](screenshots/14-task2-build.png)
+
+**QEMU boot test**
+
+![Task 2 QEMU test](screenshots/15-task2-qemu-test.png)
+
+**GDB function results**
+
+![Task 2 GDB results](screenshots/16-task2-gdb-results.png)
+
+---
+
+## Remaining Tasks
+
+- [x] Task 1 — Starting a Tiny OS
+- [x] Task 2 — Calling C functions from Assembly
 - [ ] Task 3 — Framebuffer driver
 - [ ] Task 4 — Complete documentation and final review
