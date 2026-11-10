@@ -7,7 +7,7 @@ QEMU = qemu-system-i386
 KERNEL = kernel.elf
 ISO = os.iso
 
-OBJECTS = source/loader.o source/kmain.o
+OBJECTS = source/loader.o source/kmain.o source/io.o drivers/framebuffer.o
 LINKER_SCRIPT = source/link.ld
 
 CFLAGS = -m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector \
@@ -22,8 +22,14 @@ all: $(ISO)
 source/loader.o: source/loader.asm
 	$(ASM) $(ASFLAGS) $< -o $@
 
+source/io.o: source/io.asm
+	$(ASM) $(ASFLAGS) $< -o $@
+
+drivers/framebuffer.o: drivers/framebuffer.c drivers/framebuffer.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
 source/kmain.o: source/kmain.c
-	$(CC) -m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector -nostartfiles -nodefaultlibs -Wall -Wextra -Werror -c $< -o $@
+	$(CC) $(CFLAGS) -c $< -o $@
 
 $(KERNEL): $(OBJECTS) $(LINKER_SCRIPT)
 	$(LD) -m elf_i386 -T $(LINKER_SCRIPT) -o $(KERNEL) $(OBJECTS)
@@ -33,7 +39,7 @@ $(ISO): $(KERNEL)
 	$(ISO_TOOL) -R -b boot/grub/stage2_eltorito -no-emul-boot -boot-load-size 4 -A os -input-charset utf8 -quiet -boot-info-table -o $(ISO) iso
 
 run: $(ISO)
-	$(QEMU) -nographic -boot d -cdrom $(ISO) -m 32 -d cpu -D logQ.txt
+	$(QEMU) -display curses -boot d -cdrom $(ISO) -m 32
 
 clean:
 	rm -f $(OBJECTS) $(KERNEL) $(ISO) iso/boot/kernel.elf logQ.txt

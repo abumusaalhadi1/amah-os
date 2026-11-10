@@ -1,3 +1,5 @@
+#include "../drivers/framebuffer.h"
+
 int sum_of_three(int arg1, int arg2, int arg3)
 {
     return arg1 + arg2 + arg3;
@@ -13,7 +15,6 @@ int is_even(int number)
     return (number & 1) == 0;
 }
 
-/* Store test results in memory for verification */
 volatile int test_sum_result;
 volatile int test_multiply_result;
 volatile int test_even_result;
@@ -25,6 +26,42 @@ void kmain(void)
     test_multiply_result = multiply_two(4, 5);
     test_even_result = is_even(8);
     test_odd_result = is_even(7);
+
+    fb_clear();
+
+    fb_set_colour(15, 0);
+    fb_move(0, 0);
+    fb_write("Operating Systems - Task 3", 27);
+
+    fb_move(0, 2);
+    fb_write("Framebuffer driver working!", 28);
+
+    fb_move(0, 4);
+    fb_write("Task 2 results:", 15);
+
+    fb_move(0, 5);
+    fb_write("Sum: ", 5);
+    fb_write_number(test_sum_result);
+
+    fb_move(0, 6);
+    fb_write("Multiplication: ", 16);
+    fb_write_number(test_multiply_result);
+
+    fb_move(0, 7);
+    fb_write("8 is even: ", 11);
+    fb_write_number(test_even_result);
+
+    fb_move(0, 8);
+    fb_write("7 is even: ", 11);
+    fb_write_number(test_odd_result);
+
+    fb_set_colour(14, 0);
+    fb_move(0, 10);
+    fb_write("Colour test: different colour", 29);
+
+    fb_set_colour(15, 0);
+    fb_move(5, 12);
+    fb_write("Cursor position test", 20);
 
     while (1)
     {

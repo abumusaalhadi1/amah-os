@@ -206,9 +206,92 @@ The updated ISO was also tested using QEMU. GRUB successfully recognised and loa
 
 ---
 
+
+---
+
+### Task 3 — Implementing a Framebuffer Driver
+
+The objective of this task was to implement a basic framebuffer driver that allows the kernel to display text, control the cursor, change text colours and clear the screen.
+
+#### Framebuffer Overview
+
+The implementation uses the VGA text-mode framebuffer, located at memory address `0x000B8000`.
+
+The display has:
+- 80 columns.
+- 25 rows.
+- Two bytes per character cell: one for the character and one for its colour attribute.
+
+#### Implementation
+
+The following files were added:
+
+- `drivers/framebuffer.h` — declares the framebuffer functions.
+- `drivers/framebuffer.c` — implements the framebuffer driver.
+- `source/io.asm` — provides the Assembly `outb` function for writing data to I/O ports.
+
+The Makefile was updated to compile and link the new driver and Assembly helper.
+
+#### Framebuffer Functions
+
+The driver provides the following functions:
+
+| Function | Purpose |
+|---|---|
+| `fb_move(x, y)` | Moves the cursor to a specified column and row. |
+| `fb_set_colour(fg, bg)` | Sets the foreground and background colours. |
+| `fb_clear()` | Clears the framebuffer and resets the cursor. |
+| `fb_write(buf, len)` | Writes a string to the framebuffer. |
+| `fb_write_number(number)` | Converts an integer into text and displays it. |
+
+The write function advances the cursor automatically. When the cursor reaches the bottom of the display, the driver scrolls the existing text upwards.
+
+#### Cursor Control and I/O Ports
+
+The VGA cursor is controlled through two I/O ports:
+
+- `0x3D4` — cursor command port.
+- `0x3D5` — cursor data port.
+
+The Assembly `outb` function sends data to these ports. The C driver uses it to update the hardware cursor position.
+
+#### Testing and Verification
+
+The framebuffer driver was tested in QEMU using Curses display mode.
+
+The tests verified:
+
+- Clearing the display and writing text.
+- Displaying the operating-system heading.
+- Printing the results of the Task 2 C functions.
+- Moving the cursor to specified positions.
+- Changing the text colour.
+- Scrolling when output reaches the bottom of the screen.
+
+The tests produced the expected output.
+
+#### Screenshots
+
+**Main framebuffer output**
+
+![Task 3 framebuffer test](screenshots/17-task3-framebuffer-test.png)
+
+**Colour and cursor positioning**
+
+![Task 3 colour and cursor test](screenshots/18-task3-colour-cursor-test.png)
+
+**Framebuffer scrolling**
+
+![Task 3 scrolling test](screenshots/19-task3-framebuffer-scrolling.png)
+
+---
+
+
+---
+
 ## Remaining Tasks
 
 - [x] Task 1 — Starting a Tiny OS
-- [x] Task 2 — Calling C functions from Assembly
-- [ ] Task 3 — Framebuffer driver
+- [x] Task 2 — Calling C Functions from Assembly
+- [x] Task 3 — Framebuffer Driver
 - [ ] Task 4 — Complete documentation and final review
