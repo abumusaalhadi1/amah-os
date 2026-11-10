@@ -8,3 +8,5 @@ os.iso
 
 # QEMU debug log
 logQ.txt
+# Generated ISO boot kernel in each part
+**/iso/boot/kernel.elf
