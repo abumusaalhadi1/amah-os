@@ -205,10 +205,6 @@ The updated ISO was also tested using QEMU. GRUB successfully recognised and loa
 ![Task 2 GDB results](screenshots/16-task2-gdb-results.png)
 
 ---
-
-
----
-
 ### Task 3 — Implementing a Framebuffer Driver
 
 The objective of this task was to implement a basic framebuffer driver that allows the kernel to display text, control the cursor, change text colours and clear the screen.
@@ -285,13 +281,17 @@ The tests produced the expected output.
 ![Task 3 scrolling test](screenshots/19-task3-framebuffer-scrolling.png)
 
 ---
+## Final Review
 
+- A clean build completed successfully using `make clean && make`.
+- All 12 screenshot references in this README were checked and found.
+- The required source, driver, linker and boot files are present.
+- The repository was clean and synchronised with GitHub before this final update.
 
----
 
 ## Remaining Tasks
 
 - [x] Task 1 — Starting a Tiny OS
 - [x] Task 2 — Calling C Functions from Assembly
 - [x] Task 3 — Framebuffer Driver
-- [ ] Task 4 — Complete documentation and final review
+- [x] Task 4 — Complete documentation and final review
