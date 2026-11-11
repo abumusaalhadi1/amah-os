@@ -1,3 +1,4 @@
+
 #include "keyboard.h"
 #include "framebuffer.h"
 #include "../source/io.h"
@@ -161,6 +162,12 @@ char keyboard_getc(void)
     }
 }
 
+/* Required getc() API. */
+char getc(void)
+{
+    return keyboard_getc();
+}
+
 /* Read a complete line into the caller's buffer. */
 int readline(char *buffer, u32int capacity)
 {
@@ -171,7 +178,7 @@ int readline(char *buffer, u32int capacity)
 
     while (1)
     {
-        char character = keyboard_getc();
+        char character = getc();
 
         if (character == '\n')
         {

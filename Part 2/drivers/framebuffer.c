@@ -52,7 +52,7 @@ void fb_move(unsigned int x, unsigned int y)
 
 void fb_set_colour(unsigned char fg, unsigned char bg)
 {
-    colour = ((fg & 0x0F) << 4) | (bg & 0x0F);
+    colour = ((bg & 0x0F) << 4) | (fg & 0x0F);
 }
 
 void fb_clear(void)

@@ -39,7 +39,7 @@ $(ISO): $(KERNEL)
 	$(ISO_TOOL) -R -b boot/grub/stage2_eltorito -no-emul-boot -boot-load-size 4 -A os -input-charset utf8 -quiet -boot-info-table -o $(ISO) iso
 
 run: $(ISO)
-	$(QEMU) -display curses -boot d -cdrom $(ISO) -m 32
+	$(QEMU) -display curses -boot d -cdrom $(ISO) -m 32 -monitor telnet::45454,server,nowait
 
 clean:
 	rm -f $(OBJECTS) $(KERNEL) $(ISO) iso/boot/kernel.elf logQ.txt

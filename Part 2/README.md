@@ -13,6 +13,7 @@ The implementation uses C and x86 Assembly. It builds on the kernel and framebuf
 Keyboard input is handled through the keyboard interrupt.
 
 The implementation:
+
 - Reads keyboard scan codes.
 - Converts supported scan codes into ASCII characters.
 - Supports normal character input and Shift.
@@ -26,16 +27,20 @@ A circular keyboard buffer stores characters received from the keyboard.
 The input API provides:
 
 - `keyboard_buffer_put()` — adds a character to the keyboard buffer.
-- `keyboard_getc()` — waits for and retrieves one character from the buffer.
+- `getc()` — retrieves one character from the buffer, waiting when the buffer is empty.
+- `keyboard_getc()` — provides the underlying keyboard character retrieval function.
 - `readline()` — reads a line of input until Enter and stores it in a caller-provided buffer.
 
-The implementation uses a fixed-size buffer of 128 characters. `readline()` reserves space for the terminating null character and prevents input from exceeding the supplied capacity.
+The implementation uses a fixed-size circular buffer of 128 characters. The buffer uses head and tail positions to manage character storage and retrieval.
+
+`readline()` reserves space for the terminating null character and prevents input from exceeding the supplied capacity. Backspace removes the previous character, while Enter completes the input line.
 
 ### Task 3 — Terminal
 
 A basic command-line terminal provides a prompt and accepts commands from the user.
 
 The terminal:
+
 - Displays the `os>` prompt.
 - Reads input until Enter is pressed.
 - Separates the command from its arguments.
@@ -75,6 +80,17 @@ The following functionality was checked:
 - Displaying the entered text.
 - Listing available terminal commands.
 - Executing `echo`, `clear`, and `version`.
+- Handling unknown commands.
+
+## Screenshots
+
+### Input Buffer and Readline Test
+
+![Input buffer and readline test](screenshots/20-input-buffer-readline-test.png)
+
+### Terminal Commands Test
+
+![Terminal commands test](screenshots/21-terminal-commands-test.png)
 
 ## Project Structure
 
