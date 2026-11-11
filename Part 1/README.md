@@ -2,8 +2,8 @@
 
 **Module:** Operating Systems
 
+**Course:** UWE Bristol — BSc (Hons) Computer Science
 **Repository:** `worksheet2_25060302`  
-**Student:** UWE Bristol — BSc (Hons) Computer Science
 
 ## Project Overview
 
