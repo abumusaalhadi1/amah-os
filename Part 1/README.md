@@ -62,6 +62,33 @@ This confirmed that the kernel executed the expected Assembly instruction.
 
 ![Assembly loader](screenshots/02-loader-assembly.png)
 
+
+**NASM compilation**
+
+![NASM compilation](screenshots/03-nasm-compilation.png)
+
+**Linker script**
+
+![Linker script](screenshots/04-linker-script.png)
+
+**Kernel linking**
+
+![Kernel linking](screenshots/05-kernel-linking-1.png)
+
+![Kernel linking result](screenshots/06-kernel-linking-2.png)
+
+**Multiboot kernel build**
+
+![Multiboot build](screenshots/07-multiboot-kernel-build.png)
+
+**GRUB configuration**
+
+![GRUB configuration](screenshots/08-grub-configuration.png)
+
+**ISO creation**
+
+![ISO creation](screenshots/09-iso-creation.png)
+
 **GRUB loading the kernel**
 
 ![GRUB kernel load](screenshots/10-grub-kernel-load.png)
@@ -281,15 +308,7 @@ The tests produced the expected output.
 ![Task 3 scrolling test](screenshots/19-task3-framebuffer-scrolling.png)
 
 ---
-## Final Review
-
-- A clean build completed successfully using `make clean && make`.
-- All 12 screenshot references in this README were checked and found.
-- The required source, driver, linker and boot files are present.
-- The repository was clean and synchronised with GitHub before this final update.
-
-
-## Remaining Tasks
+## Completed Tasks
 
 - [x] Task 1 — Starting a Tiny OS
 - [x] Task 2 — Calling C Functions from Assembly

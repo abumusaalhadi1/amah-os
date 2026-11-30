@@ -31,10 +31,10 @@ void kmain(void)
 
     fb_set_colour(15, 0);
     fb_move(0, 0);
-    fb_write("Operating Systems - Task 3", 27);
+    fb_write("Operating Systems - Task 3", 26);
 
     fb_move(0, 2);
-    fb_write("Framebuffer driver working!", 28);
+    fb_write("Framebuffer driver working!", 27);
 
     fb_move(0, 4);
     fb_write("Task 2 results:", 15);
@@ -62,6 +62,15 @@ void kmain(void)
     fb_set_colour(15, 0);
     fb_move(5, 12);
     fb_write("Cursor position test", 20);
+
+
+    fb_move(0, 20);
+    fb_write("Scrolling test:\n", 16);
+    fb_write("Line 1\n", 7);
+    fb_write("Line 2\n", 7);
+    fb_write("Line 3\n", 7);
+    fb_write("Line 4\n", 7);
+    fb_write("Line 5", 6);
 
     while (1)
     {
