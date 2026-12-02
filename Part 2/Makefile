@@ -7,7 +7,7 @@ QEMU = qemu-system-i386
 KERNEL = kernel.elf
 ISO = os.iso
 
-OBJECTS = source/loader.o source/kmain.o source/kernel.o source/pmm.o source/scheduler.o source/task_manager.o drivers/exception_asm.o drivers/timer.o \
+OBJECTS = source/loader.o source/kmain.o source/kernel.o source/pmm.o source/scheduler.o source/task_manager.o source/graphics_demo.o drivers/graphics.o drivers/exception_asm.o drivers/timer.o \
           source/terminal.o \
           source/io.o \
           drivers/framebuffer.o \
@@ -84,7 +84,7 @@ source/kernel.o: source/kernel.c source/kernel.h drivers/framebuffer.h
 drivers/exception_asm.o: drivers/exception_asm.asm
 	$(ASM) $(ASFLAGS) $< -o $@
 
-source/terminal.o: source/terminal.c source/task_manager.h source/pmm.h source/scheduler.h source/terminal.h source/kernel.h drivers/timer.h drivers/keyboard.h drivers/framebuffer.h
+source/terminal.o: source/terminal.c source/graphics_demo.h source/task_manager.h source/pmm.h source/scheduler.h source/terminal.h source/kernel.h drivers/timer.h drivers/keyboard.h drivers/framebuffer.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 drivers/timer.o: drivers/timer.c drivers/timer.h source/io.h
@@ -98,3 +98,15 @@ source/scheduler.o: source/scheduler.c source/scheduler.h source/pmm.h source/cp
 
 source/task_manager.o: source/task_manager.c source/task_manager.h source/scheduler.h source/pmm.h source/kernel.h drivers/framebuffer.h drivers/keyboard.h drivers/timer.h
 	$(CC) $(CFLAGS) -c $< -o $@
+
+
+drivers/graphics.o: drivers/graphics.c drivers/graphics.h source/io.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+source/graphics_demo.o: source/graphics_demo.c source/graphics_demo.h source/scheduler.h source/pmm.h source/kernel.h drivers/graphics.h drivers/timer.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+.PHONY: run-gfx
+
+run-gfx: $(ISO)
+	$(QEMU) -display none -vga std -monitor stdio -boot d -cdrom $(ISO) -m 32

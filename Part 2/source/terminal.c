@@ -3,6 +3,7 @@
 #include "pmm.h"
 #include "scheduler.h"
 #include "task_manager.h"
+#include "graphics_demo.h"
 #include "../drivers/timer.h"
 #include "../drivers/framebuffer.h"
 #include "../drivers/keyboard.h"
@@ -28,6 +29,7 @@ static void command_mem(char *arguments);
 static void command_memtest(char *arguments);
 static void command_tasks(char *arguments);
 static void command_taskmgr(char *arguments);
+static void command_gfx(char *arguments);
 static void command_help(char *arguments);
 static void command_echo(char *arguments);
 static void command_clear(char *arguments);
@@ -47,7 +49,8 @@ static struct Command commands[] = {
     {"mem", "Display physical memory statistics", command_mem},
     {"memtest", "Test physical memory allocation", command_memtest},
     {"tasks", "Display scheduler statistics", command_tasks},
-    {"taskmgr", "Open real-time Task Manager", command_taskmgr}
+    {"taskmgr", "Open real-time Task Manager", command_taskmgr},
+    {"gfx", "Launch pixel graphics demonstration", command_gfx}
 };
 
 static unsigned int command_count =
@@ -292,4 +295,11 @@ static void command_taskmgr(char *arguments)
 {
     (void)arguments;
     task_manager_run();
+}
+
+
+static void command_gfx(char *arguments)
+{
+    (void)arguments;
+    graphics_demo_run();
 }
