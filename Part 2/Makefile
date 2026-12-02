@@ -7,7 +7,7 @@ QEMU = qemu-system-i386
 KERNEL = kernel.elf
 ISO = os.iso
 
-OBJECTS = source/loader.o source/kmain.o source/kernel.o drivers/exception_asm.o drivers/timer.o \
+OBJECTS = source/loader.o source/kmain.o source/kernel.o source/pmm.o source/scheduler.o drivers/exception_asm.o drivers/timer.o \
           source/terminal.o \
           source/io.o \
           drivers/framebuffer.o \
@@ -23,6 +23,11 @@ LINKER_SCRIPT = source/link.ld
 CFLAGS = -m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector \
          -nostartfiles -nodefaultlibs -Wall -Wextra -Werror
 
+CFLAGS += -ffreestanding -fno-pie -fno-pic \
+          -fno-asynchronous-unwind-tables -fno-unwind-tables \
+          -mno-sse -mno-mmx -msoft-float \
+          -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2
+
 ASFLAGS = -f elf
 
 .PHONY: all clean run
@@ -35,13 +40,13 @@ source/loader.o: source/loader.asm
 source/io.o: source/io.asm
 	$(ASM) $(ASFLAGS) $< -o $@
 
-source/kmain.o: source/kmain.c source/kernel.h drivers/timer.h
+source/kmain.o: source/kmain.c source/pmm.h source/scheduler.h source/kernel.h drivers/timer.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 drivers/framebuffer.o: drivers/framebuffer.c drivers/framebuffer.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
-drivers/keyboard.o: drivers/keyboard.c drivers/keyboard.h drivers/types.h source/io.h
+drivers/keyboard.o: drivers/keyboard.c source/scheduler.h drivers/keyboard.h drivers/types.h source/io.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 drivers/pic.o: drivers/pic.c drivers/pic.h drivers/types.h source/io.h
@@ -79,8 +84,14 @@ source/kernel.o: source/kernel.c source/kernel.h drivers/framebuffer.h
 drivers/exception_asm.o: drivers/exception_asm.asm
 	$(ASM) $(ASFLAGS) $< -o $@
 
-source/terminal.o: source/terminal.c source/terminal.h source/kernel.h drivers/timer.h drivers/keyboard.h drivers/framebuffer.h
+source/terminal.o: source/terminal.c source/pmm.h source/scheduler.h source/terminal.h source/kernel.h drivers/timer.h drivers/keyboard.h drivers/framebuffer.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 drivers/timer.o: drivers/timer.c drivers/timer.h source/io.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+source/pmm.o: source/pmm.c source/pmm.h source/cpu.h source/kernel.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+source/scheduler.o: source/scheduler.c source/scheduler.h source/pmm.h source/cpu.h source/kernel.h drivers/timer.h
 	$(CC) $(CFLAGS) -c $< -o $@

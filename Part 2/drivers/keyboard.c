@@ -1,5 +1,6 @@
 
 #include "keyboard.h"
+#include "../source/scheduler.h"
 #include "framebuffer.h"
 #include "../source/io.h"
 
@@ -176,6 +177,7 @@ void keyboard_buffer_put(char character)
 
     keyboard_buffer[buffer_head] = character;
     buffer_head = next;
+    scheduler_wake_keyboard();
 }
 
 /* Retrieve one character, waiting if the buffer is empty. */
@@ -197,6 +199,7 @@ char keyboard_getc(void)
         }
 
         /* Atomically enable interrupts and wait for the next one. */
+        scheduler_wait_keyboard();
         __asm__ volatile ("sti; hlt" ::: "memory");
     }
 }

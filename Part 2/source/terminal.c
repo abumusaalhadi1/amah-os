@@ -1,5 +1,7 @@
 #include "terminal.h"
 #include "kernel.h"
+#include "pmm.h"
+#include "scheduler.h"
 #include "../drivers/timer.h"
 #include "../drivers/framebuffer.h"
 #include "../drivers/keyboard.h"
@@ -21,6 +23,9 @@ static void command_uptime(char *arguments);
 static void command_ticks(char *arguments);
 static void command_history(char *arguments);
 static const char *complete_command(const char *prefix);
+static void command_mem(char *arguments);
+static void command_memtest(char *arguments);
+static void command_tasks(char *arguments);
 static void command_help(char *arguments);
 static void command_echo(char *arguments);
 static void command_clear(char *arguments);
@@ -36,7 +41,10 @@ static struct Command commands[] = {
     {"panic-test", "Trigger diagnostic breakpoint", command_panic_test},
     {"uptime", "Display system uptime", command_uptime},
     {"ticks", "Display hardware timer ticks", command_ticks},
-    {"history", "Display recent commands", command_history}
+    {"history", "Display recent commands", command_history},
+    {"mem", "Display physical memory statistics", command_mem},
+    {"memtest", "Test physical memory allocation", command_memtest},
+    {"tasks", "Display scheduler statistics", command_tasks}
 };
 
 static unsigned int command_count =
@@ -255,4 +263,23 @@ static const char *complete_command(const char *prefix)
     }
 
     return match;
+}
+
+
+static void command_mem(char *arguments)
+{
+    (void)arguments;
+    pmm_report();
+}
+
+static void command_memtest(char *arguments)
+{
+    (void)arguments;
+    pmm_test();
+}
+
+static void command_tasks(char *arguments)
+{
+    (void)arguments;
+    scheduler_report();
 }

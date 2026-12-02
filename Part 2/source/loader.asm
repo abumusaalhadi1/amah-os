@@ -5,11 +5,11 @@ extern kmain
 
 ; Multiboot v1 header
 MAGIC_NUMBER equ 0x1BADB002
-FLAGS        equ 0x0
+FLAGS        equ 0x3
 CHECKSUM     equ -(MAGIC_NUMBER + FLAGS)
 
 ; Reserve 4 KB for the kernel stack
-KERNEL_STACK_SIZE equ 4096
+KERNEL_STACK_SIZE equ 16384
 
 section .text
 align 4
@@ -19,7 +19,15 @@ align 4
 
 loader:
     ; Initialise the stack for C
+    cli
+    cld
     mov esp, kernel_stack + KERNEL_STACK_SIZE
+    and esp, -16
+
+    ; Pass Multiboot magic and information pointer.
+    sub esp, 8
+    push ebx
+    push eax
 
     ; Keep the Task 1 verification value
     mov eax, 0xCAFEBABE

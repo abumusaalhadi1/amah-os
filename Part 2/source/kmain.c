@@ -3,9 +3,11 @@
 #include "../drivers/hardware_interrupt_enabler.h"
 #include "terminal.h"
 #include "kernel.h"
+#include "pmm.h"
+#include "scheduler.h"
 #include "../drivers/timer.h"
 
-void kmain(void)
+void kmain(unsigned int magic, unsigned int info)
 {
     disable_hardware_interrupts();
 
@@ -28,6 +30,17 @@ void kmain(void)
 
     klog(LOG_SUCCESS, "Interrupt descriptor table installed");
     klog(LOG_SUCCESS, "CPU exception handlers registered");
+
+    if (pmm_init(magic, info)) {
+        klog(LOG_SUCCESS, "Physical memory manager initialised");
+
+        if (scheduler_init())
+            klog(LOG_SUCCESS, "Preemptive scheduler initialised");
+        else
+            klog(LOG_ERROR, "Scheduler initialisation failed");
+    } else {
+        klog(LOG_ERROR, "Physical memory initialisation failed");
+    }
 
     timer_init();
     klog(LOG_SUCCESS, "Hardware timer initialised");

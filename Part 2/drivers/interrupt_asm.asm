@@ -3,6 +3,7 @@ BITS 32
 global interrupt_handler_33
 global interrupt_handler_32
 extern interrupt_handler
+extern scheduler_tick
 
 interrupt_handler_33:
     ; IRQ1 does not automatically push an error code.
@@ -33,6 +34,13 @@ interrupt_handler_32:
     push dword [esp + 32]
     call interrupt_handler
     add esp, 4
+
+    ; Save the old stack and select the next task.
+    push esp
+    call scheduler_tick
+
+    ; EAX contains the selected task's saved stack.
+    mov esp, eax
 
     popa
     add esp, 8
