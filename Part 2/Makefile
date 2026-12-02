@@ -7,7 +7,7 @@ QEMU = qemu-system-i386
 KERNEL = kernel.elf
 ISO = os.iso
 
-OBJECTS = source/loader.o source/kmain.o source/kernel.o source/pmm.o source/scheduler.o drivers/exception_asm.o drivers/timer.o \
+OBJECTS = source/loader.o source/kmain.o source/kernel.o source/pmm.o source/scheduler.o source/task_manager.o drivers/exception_asm.o drivers/timer.o \
           source/terminal.o \
           source/io.o \
           drivers/framebuffer.o \
@@ -46,7 +46,7 @@ source/kmain.o: source/kmain.c source/pmm.h source/scheduler.h source/kernel.h d
 drivers/framebuffer.o: drivers/framebuffer.c drivers/framebuffer.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
-drivers/keyboard.o: drivers/keyboard.c source/scheduler.h drivers/keyboard.h drivers/types.h source/io.h
+drivers/keyboard.o: drivers/keyboard.c source/cpu.h source/scheduler.h drivers/keyboard.h drivers/types.h source/io.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 drivers/pic.o: drivers/pic.c drivers/pic.h drivers/types.h source/io.h
@@ -84,7 +84,7 @@ source/kernel.o: source/kernel.c source/kernel.h drivers/framebuffer.h
 drivers/exception_asm.o: drivers/exception_asm.asm
 	$(ASM) $(ASFLAGS) $< -o $@
 
-source/terminal.o: source/terminal.c source/pmm.h source/scheduler.h source/terminal.h source/kernel.h drivers/timer.h drivers/keyboard.h drivers/framebuffer.h
+source/terminal.o: source/terminal.c source/task_manager.h source/pmm.h source/scheduler.h source/terminal.h source/kernel.h drivers/timer.h drivers/keyboard.h drivers/framebuffer.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 drivers/timer.o: drivers/timer.c drivers/timer.h source/io.h
@@ -94,4 +94,7 @@ source/pmm.o: source/pmm.c source/pmm.h source/cpu.h source/kernel.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 source/scheduler.o: source/scheduler.c source/scheduler.h source/pmm.h source/cpu.h source/kernel.h drivers/timer.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+source/task_manager.o: source/task_manager.c source/task_manager.h source/scheduler.h source/pmm.h source/kernel.h drivers/framebuffer.h drivers/keyboard.h drivers/timer.h
 	$(CC) $(CFLAGS) -c $< -o $@

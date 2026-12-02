@@ -19,6 +19,7 @@ char keyboard_scan_code_to_ascii(u8int scan_code);
 
 void keyboard_buffer_put(char character);
 char keyboard_getc(void);
+int keyboard_try_getc(char *character);
 char getc(void);
 int readline(char *buffer, u32int capacity);
 

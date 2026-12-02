@@ -4,7 +4,7 @@
 #include "cpu.h"
 #include "../drivers/timer.h"
 
-#define TASK_COUNT 4u
+#define TASK_COUNT SCHEDULER_TASK_COUNT
 #define IDLE_TASK 3u
 
 enum task_state {
@@ -251,54 +251,72 @@ static const char *state_name(enum task_state state)
     }
 }
 
-void scheduler_report(void)
+
+int scheduler_get_snapshot(struct scheduler_snapshot *snapshot)
 {
-    unsigned int flags = irq_save();
-
-    unsigned int usage;
-    unsigned int switches = total_switches;
-    unsigned int elapsed = total_ticks;
-    unsigned int idle = idle_ticks;
-
-    unsigned int runtime[TASK_COUNT];
-    unsigned int changes[TASK_COUNT];
-    unsigned int work[TASK_COUNT];
-
-    enum task_state states[TASK_COUNT];
-
+    unsigned int flags;
     unsigned int i;
+
+    if (!snapshot)
+        return 0;
+
+    flags = irq_save();
 
     if (!active) {
         irq_restore(flags);
+        return 0;
+    }
+
+    snapshot->sample_ready = sample_ready;
+
+    if (sample_ready)
+        snapshot->cpu_percent = cpu_usage;
+    else if (sample_ticks)
+        snapshot->cpu_percent =
+            busy_ticks * 100 / sample_ticks;
+    else
+        snapshot->cpu_percent = 0;
+
+    snapshot->switches = total_switches;
+    snapshot->ticks = total_ticks;
+    snapshot->idle_ticks = idle_ticks;
+
+    for (i = 0; i < TASK_COUNT; i++) {
+        snapshot->tasks[i].name = tasks[i].name;
+        snapshot->tasks[i].state = state_name(tasks[i].state);
+        snapshot->tasks[i].runtime = tasks[i].runtime_ticks;
+        snapshot->tasks[i].switches = tasks[i].switches;
+        snapshot->tasks[i].work = tasks[i].work;
+    }
+
+    irq_restore(flags);
+    return 1;
+}
+
+void scheduler_report(void)
+{
+    struct scheduler_snapshot snapshot;
+    unsigned int i;
+
+    if (!scheduler_get_snapshot(&snapshot)) {
         kprintf("Scheduler unavailable.\n");
         return;
     }
 
-    if (sample_ready)
-        usage = cpu_usage;
-    else if (sample_ticks)
-        usage = busy_ticks * 100 / sample_ticks;
-    else
-        usage = 0;
-
-    for (i = 0; i < TASK_COUNT; i++) {
-        runtime[i] = tasks[i].runtime_ticks;
-        changes[i] = tasks[i].switches;
-        work[i] = tasks[i].work;
-        states[i] = tasks[i].state;
-    }
-
-    irq_restore(flags);
-
     kprintf("CPU usage: %u%% | Switches: %u\n",
-            usage, switches);
+            snapshot.cpu_percent,
+            snapshot.switches);
 
     kprintf("Scheduler ticks: %u | Idle ticks: %u\n",
-            elapsed, idle);
+            snapshot.ticks,
+            snapshot.idle_ticks);
 
     for (i = 0; i < TASK_COUNT; i++) {
+        struct task_snapshot *task = &snapshot.tasks[i];
+
         kprintf("%u %s %s T:%u S:%u W:%u\n",
-                i, tasks[i].name, state_name(states[i]),
-                runtime[i], changes[i], work[i]);
+                i, task->name, task->state,
+                task->runtime, task->switches,
+                task->work);
     }
 }

@@ -2,6 +2,7 @@
 #include "kernel.h"
 #include "pmm.h"
 #include "scheduler.h"
+#include "task_manager.h"
 #include "../drivers/timer.h"
 #include "../drivers/framebuffer.h"
 #include "../drivers/keyboard.h"
@@ -26,6 +27,7 @@ static const char *complete_command(const char *prefix);
 static void command_mem(char *arguments);
 static void command_memtest(char *arguments);
 static void command_tasks(char *arguments);
+static void command_taskmgr(char *arguments);
 static void command_help(char *arguments);
 static void command_echo(char *arguments);
 static void command_clear(char *arguments);
@@ -44,7 +46,8 @@ static struct Command commands[] = {
     {"history", "Display recent commands", command_history},
     {"mem", "Display physical memory statistics", command_mem},
     {"memtest", "Test physical memory allocation", command_memtest},
-    {"tasks", "Display scheduler statistics", command_tasks}
+    {"tasks", "Display scheduler statistics", command_tasks},
+    {"taskmgr", "Open real-time Task Manager", command_taskmgr}
 };
 
 static unsigned int command_count =
@@ -282,4 +285,11 @@ static void command_tasks(char *arguments)
 {
     (void)arguments;
     scheduler_report();
+}
+
+
+static void command_taskmgr(char *arguments)
+{
+    (void)arguments;
+    task_manager_run();
 }

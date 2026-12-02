@@ -1,5 +1,6 @@
 
 #include "keyboard.h"
+#include "../source/cpu.h"
 #include "../source/scheduler.h"
 #include "framebuffer.h"
 #include "../source/io.h"
@@ -381,4 +382,28 @@ int readline(char *buffer, u32int capacity)
             }
         }
     }
+}
+
+
+int keyboard_try_getc(char *character)
+{
+    unsigned int flags;
+
+    if (!character)
+        return 0;
+
+    flags = irq_save();
+
+    if (buffer_tail == buffer_head) {
+        irq_restore(flags);
+        return 0;
+    }
+
+    *character = keyboard_buffer[buffer_tail];
+
+    buffer_tail =
+        (buffer_tail + 1) % KEYBOARD_BUFFER_SIZE;
+
+    irq_restore(flags);
+    return 1;
 }
