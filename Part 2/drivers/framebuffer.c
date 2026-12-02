@@ -130,7 +130,7 @@ void fb_write_number(int number)
 
 void fb_backspace(void)
 {
-    if (cursor_position == 0 || cursor_position % FB_WIDTH == 0)
+    if (cursor_position == 0)
         return;
 
     cursor_position--;
@@ -139,4 +139,25 @@ void fb_backspace(void)
     framebuffer[cursor_position * 2 + 1] = colour;
 
     fb_update_cursor();
+}
+
+
+unsigned char fb_get_colour(void)
+{
+    return colour;
+}
+
+void fb_put_at(unsigned int x, unsigned int y, char ch,
+               unsigned char fg, unsigned char bg)
+{
+    unsigned int position;
+
+    if (x >= FB_WIDTH || y >= FB_HEIGHT)
+        return;
+
+    position = (y * FB_WIDTH + x) * 2;
+
+    framebuffer[position] = (unsigned char)ch;
+    framebuffer[position + 1] =
+        ((bg & 15) << 4) | (fg & 15);
 }

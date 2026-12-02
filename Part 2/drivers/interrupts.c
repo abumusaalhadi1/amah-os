@@ -2,17 +2,29 @@
 #include "interrupts.h"
 #include "pic.h"
 #include "keyboard.h"
+#include "timer.h"
 #include "hardware_interrupt_enabler.h"
 #include "../source/io.h"
 
 #define IDT_ENTRIES 256
+#define TIMER_INTERRUPT 32
 #define KEYBOARD_INTERRUPT 33
 
 static struct IDTDescriptor idt[IDT_ENTRIES];
 
+extern void (*exception_stubs[32])(void);
+
+static void idt_set_gate(unsigned int vector, unsigned int address)
+{
+    idt[vector].offset_low = (u16int)(address & 0xFFFF);
+    idt[vector].segment_selector = 0x08;
+    idt[vector].reserved = 0;
+    idt[vector].type_and_attributes = 0x8E;
+    idt[vector].offset_high = (u16int)(address >> 16);
+}
+
 void interrupts_install_idt(void)
 {
-    u32int handler_address;
     u32int i;
 
     disable_hardware_interrupts();
@@ -26,17 +38,14 @@ void interrupts_install_idt(void)
         idt[i].offset_high = 0;
     }
 
-    handler_address = (u32int)interrupt_handler_33;
+    for (i = 0; i < 32; i++)
+        idt_set_gate(i, (u32int)exception_stubs[i]);
 
-    idt[KEYBOARD_INTERRUPT].offset_low =
-        (u16int)(handler_address & 0xFFFF);
+    idt_set_gate(TIMER_INTERRUPT,
+                 (u32int)interrupt_handler_32);
 
-    idt[KEYBOARD_INTERRUPT].segment_selector = 0x08;
-    idt[KEYBOARD_INTERRUPT].reserved = 0;
-    idt[KEYBOARD_INTERRUPT].type_and_attributes = 0x8E;
-
-    idt[KEYBOARD_INTERRUPT].offset_high =
-        (u16int)((handler_address >> 16) & 0xFFFF);
+    idt_set_gate(KEYBOARD_INTERRUPT,
+                 (u32int)interrupt_handler_33);
 
     struct IDTPointer idt_pointer;
     idt_pointer.limit = sizeof(idt) - 1;
@@ -46,14 +55,18 @@ void interrupts_install_idt(void)
 
     pic_remap(PIC_MASTER_OFFSET, PIC_SLAVE_OFFSET);
 
-    /* Enable keyboard IRQ1 only. */
-    outb(PIC_MASTER_DATA, 0xFD);
+    /* Enable timer IRQ0 and keyboard IRQ1. */
+    outb(PIC_MASTER_DATA, 0xFC);
     outb(PIC_SLAVE_DATA, 0xFF);
 }
 
 void interrupt_handler(u32int interrupt)
 {
-    if (interrupt == KEYBOARD_INTERRUPT)
+    if (interrupt == TIMER_INTERRUPT)
+    {
+        timer_interrupt();
+    }
+    else if (interrupt == KEYBOARD_INTERRUPT)
     {
         while (inb(0x64) & 0x01)
         {

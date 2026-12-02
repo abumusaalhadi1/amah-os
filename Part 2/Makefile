@@ -7,7 +7,7 @@ QEMU = qemu-system-i386
 KERNEL = kernel.elf
 ISO = os.iso
 
-OBJECTS = source/loader.o source/kmain.o \
+OBJECTS = source/loader.o source/kmain.o source/kernel.o drivers/exception_asm.o drivers/timer.o \
           source/terminal.o \
           source/io.o \
           drivers/framebuffer.o \
@@ -35,7 +35,7 @@ source/loader.o: source/loader.asm
 source/io.o: source/io.asm
 	$(ASM) $(ASFLAGS) $< -o $@
 
-source/kmain.o: source/kmain.c
+source/kmain.o: source/kmain.c source/kernel.h drivers/timer.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 drivers/framebuffer.o: drivers/framebuffer.c drivers/framebuffer.h
@@ -47,7 +47,7 @@ drivers/keyboard.o: drivers/keyboard.c drivers/keyboard.h drivers/types.h source
 drivers/pic.o: drivers/pic.c drivers/pic.h drivers/types.h source/io.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
-drivers/interrupts.o: drivers/interrupts.c drivers/interrupts.h drivers/pic.h drivers/keyboard.h drivers/framebuffer.h drivers/hardware_interrupt_enabler.h
+drivers/interrupts.o: drivers/interrupts.c drivers/timer.h drivers/interrupts.h drivers/pic.h drivers/keyboard.h drivers/framebuffer.h drivers/hardware_interrupt_enabler.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 drivers/interrupt_asm.o: drivers/interrupt_asm.asm
@@ -71,3 +71,16 @@ run: $(ISO)
 
 clean:
 	rm -f $(OBJECTS) $(KERNEL) $(ISO) iso/boot/kernel.elf logQ.txt
+
+
+source/kernel.o: source/kernel.c source/kernel.h drivers/framebuffer.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+drivers/exception_asm.o: drivers/exception_asm.asm
+	$(ASM) $(ASFLAGS) $< -o $@
+
+source/terminal.o: source/terminal.c source/terminal.h source/kernel.h drivers/timer.h drivers/keyboard.h drivers/framebuffer.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+drivers/timer.o: drivers/timer.c drivers/timer.h source/io.h
+	$(CC) $(CFLAGS) -c $< -o $@

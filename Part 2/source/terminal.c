@@ -1,4 +1,6 @@
 #include "terminal.h"
+#include "kernel.h"
+#include "../drivers/timer.h"
 #include "../drivers/framebuffer.h"
 #include "../drivers/keyboard.h"
 
@@ -12,6 +14,13 @@ struct Command {
     command_function function;
 };
 
+static void command_sysinfo(char *arguments);
+static void command_format_test(char *arguments);
+static void command_panic_test(char *arguments);
+static void command_uptime(char *arguments);
+static void command_ticks(char *arguments);
+static void command_history(char *arguments);
+static const char *complete_command(const char *prefix);
 static void command_help(char *arguments);
 static void command_echo(char *arguments);
 static void command_clear(char *arguments);
@@ -21,7 +30,13 @@ static struct Command commands[] = {
     {"help", "Display available commands", command_help},
     {"echo", "Display a message", command_echo},
     {"clear", "Clear the terminal screen", command_clear},
-    {"version", "Display OS version", command_version}
+    {"version", "Display OS version", command_version},
+    {"sysinfo", "Display processor information", command_sysinfo},
+    {"format-test", "Test formatted output", command_format_test},
+    {"panic-test", "Trigger diagnostic breakpoint", command_panic_test},
+    {"uptime", "Display system uptime", command_uptime},
+    {"ticks", "Display hardware timer ticks", command_ticks},
+    {"history", "Display recent commands", command_history}
 };
 
 static unsigned int command_count =
@@ -84,8 +99,8 @@ static void command_clear(char *arguments)
 static void command_version(char *arguments)
 {
     (void)arguments;
-    write_text("Operating Systems - Worksheet 2 Part 2\n");
-    write_text("Version 1.0\n");
+    write_text("Amah OS\n");
+    write_text("Version 2.0\n");
 }
 
 static void execute_command(char *input)
@@ -133,14 +148,111 @@ void terminal_run(void)
 {
     char input[INPUT_SIZE];
 
-    write_text("\nWelcome to the OS terminal!\n");
+    keyboard_set_completion(complete_command);
+
+    write_text("\nWelcome to Amah OS!\n");
     write_text("Type 'help' to see available commands.\n\n");
 
     while (1) {
-        write_text("os> ");
+        write_text("amah> ");
 
         if (readline(input, INPUT_SIZE) >= 0) {
             execute_command(input);
         }
     }
+}
+
+
+static void command_sysinfo(char *arguments)
+{
+    (void)arguments;
+    kprintf("Amah OS - System information\n");
+    cpu_info();
+}
+
+static void command_format_test(char *arguments)
+{
+    (void)arguments;
+
+    kprintf("String: %s\n", "Amah OS");
+    kprintf("Signed: %d\n", -12345);
+    kprintf("Unsigned: %u\n", 4294967295u);
+    kprintf("Hexadecimal: 0x%x\n", 0xCAFEBABEu);
+    kprintf("Character: %c\n", 'A');
+    kprintf("Minimum integer: %d\n", (-2147483647 - 1));
+    kprintf("Percent: 100%%\n");
+}
+
+static void command_panic_test(char *arguments)
+{
+    (void)arguments;
+    klog(LOG_WARNING, "Triggering breakpoint exception");
+    __asm__ volatile ("int3");
+}
+
+
+static void command_uptime(char *arguments)
+{
+    unsigned int elapsed = timer_get_seconds();
+
+    (void)arguments;
+
+    kprintf("System uptime: %u h %u m %u s\n",
+            elapsed / 3600,
+            (elapsed / 60) % 60,
+            elapsed % 60);
+}
+
+static void command_ticks(char *arguments)
+{
+    (void)arguments;
+
+    kprintf("Timer frequency: approximately %u Hz\n",
+            TIMER_FREQUENCY);
+
+    kprintf("Total timer ticks: %u\n",
+            timer_get_ticks());
+}
+
+static void command_history(char *arguments)
+{
+    unsigned int i;
+
+    (void)arguments;
+
+    kprintf("Recent commands:\n");
+
+    for (i = 0; i < keyboard_history_count(); i++)
+        kprintf("%u. %s\n", i + 1,
+                keyboard_history_get(i));
+}
+
+static const char *complete_command(const char *prefix)
+{
+    unsigned int i;
+    unsigned int j;
+    const char *match = 0;
+
+    if (!prefix[0])
+        return 0;
+
+    for (i = 0; i < command_count; i++) {
+        const char *name = commands[i].name;
+
+        j = 0;
+
+        while (prefix[j] && name[j] &&
+               prefix[j] == name[j])
+            j++;
+
+        if (!prefix[j]) {
+            /* Only complete unambiguous prefixes. */
+            if (match)
+                return 0;
+
+            match = name;
+        }
+    }
+
+    return match;
 }

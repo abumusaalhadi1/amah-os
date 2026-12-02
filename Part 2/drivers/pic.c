@@ -39,6 +39,7 @@ void pic_acknowledge(u32int interrupt)
         interrupt < PIC_SLAVE_OFFSET + 8)
     {
         outb(PIC_SLAVE_COMMAND, 0x20);
+        outb(PIC_MASTER_COMMAND, 0x20);
     }
 
     if (interrupt >= PIC_MASTER_OFFSET &&
