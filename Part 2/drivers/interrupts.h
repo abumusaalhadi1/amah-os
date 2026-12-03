@@ -21,6 +21,7 @@ struct IDTPointer
 void interrupts_install_idt(void);
 void interrupt_handler(u32int interrupt);
 void interrupt_handler_33(void);
+void interrupt_handler_44(void);
 void interrupt_handler_32(void);
 void load_idt(struct IDTPointer *idtp);
 

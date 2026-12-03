@@ -1,6 +1,7 @@
 BITS 32
 
 global interrupt_handler_33
+global interrupt_handler_44
 global interrupt_handler_32
 extern interrupt_handler
 extern scheduler_tick
@@ -41,6 +42,21 @@ interrupt_handler_32:
 
     ; EAX contains the selected task's saved stack.
     mov esp, eax
+
+    popa
+    add esp, 8
+    iretd
+
+interrupt_handler_44:
+    push dword 0
+    push dword 44
+
+    pusha
+    cld
+
+    push dword [esp + 32]
+    call interrupt_handler
+    add esp, 4
 
     popa
     add esp, 8

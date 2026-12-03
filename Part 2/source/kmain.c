@@ -3,6 +3,7 @@
 #include "../drivers/hardware_interrupt_enabler.h"
 #include "terminal.h"
 #include "kernel.h"
+#include "../drivers/mouse.h"
 #include "pmm.h"
 #include "scheduler.h"
 #include "../drivers/timer.h"
@@ -44,6 +45,11 @@ void kmain(unsigned int magic, unsigned int info)
 
     timer_init();
     klog(LOG_SUCCESS, "Hardware timer initialised");
+
+    if (mouse_init())
+        klog(LOG_SUCCESS, "PS/2 mouse initialised");
+    else
+        klog(LOG_WARNING, "Mouse unavailable");
 
     enable_hardware_interrupts();
 

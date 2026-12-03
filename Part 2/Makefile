@@ -7,7 +7,7 @@ QEMU = qemu-system-i386
 KERNEL = kernel.elf
 ISO = os.iso
 
-OBJECTS = source/loader.o source/kmain.o source/kernel.o source/pmm.o source/scheduler.o source/task_manager.o source/graphics_demo.o drivers/graphics.o drivers/exception_asm.o drivers/timer.o \
+OBJECTS = source/loader.o source/kmain.o source/kernel.o source/pmm.o source/scheduler.o source/task_manager.o source/graphics_demo.o drivers/graphics.o source/desktop.o drivers/mouse.o drivers/exception_asm.o drivers/timer.o \
           source/terminal.o \
           source/io.o \
           drivers/framebuffer.o \
@@ -40,7 +40,7 @@ source/loader.o: source/loader.asm
 source/io.o: source/io.asm
 	$(ASM) $(ASFLAGS) $< -o $@
 
-source/kmain.o: source/kmain.c source/pmm.h source/scheduler.h source/kernel.h drivers/timer.h
+source/kmain.o: source/kmain.c drivers/mouse.h source/pmm.h source/scheduler.h source/kernel.h drivers/timer.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 drivers/framebuffer.o: drivers/framebuffer.c drivers/framebuffer.h
@@ -52,7 +52,7 @@ drivers/keyboard.o: drivers/keyboard.c source/cpu.h source/scheduler.h drivers/k
 drivers/pic.o: drivers/pic.c drivers/pic.h drivers/types.h source/io.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
-drivers/interrupts.o: drivers/interrupts.c drivers/timer.h drivers/interrupts.h drivers/pic.h drivers/keyboard.h drivers/framebuffer.h drivers/hardware_interrupt_enabler.h
+drivers/interrupts.o: drivers/interrupts.c drivers/mouse.h drivers/timer.h drivers/interrupts.h drivers/pic.h drivers/keyboard.h drivers/framebuffer.h drivers/hardware_interrupt_enabler.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 drivers/interrupt_asm.o: drivers/interrupt_asm.asm
@@ -84,7 +84,7 @@ source/kernel.o: source/kernel.c source/kernel.h drivers/framebuffer.h
 drivers/exception_asm.o: drivers/exception_asm.asm
 	$(ASM) $(ASFLAGS) $< -o $@
 
-source/terminal.o: source/terminal.c source/graphics_demo.h source/task_manager.h source/pmm.h source/scheduler.h source/terminal.h source/kernel.h drivers/timer.h drivers/keyboard.h drivers/framebuffer.h
+source/terminal.o: source/terminal.c source/desktop.h source/graphics_demo.h source/task_manager.h source/pmm.h source/scheduler.h source/terminal.h source/kernel.h drivers/timer.h drivers/keyboard.h drivers/framebuffer.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 drivers/timer.o: drivers/timer.c drivers/timer.h source/io.h
@@ -110,3 +110,16 @@ source/graphics_demo.o: source/graphics_demo.c source/graphics_demo.h source/sch
 
 run-gfx: $(ISO)
 	$(QEMU) -display none -vga std -monitor stdio -boot d -cdrom $(ISO) -m 32
+
+drivers/mouse.o: drivers/mouse.c drivers/mouse.h drivers/graphics.h drivers/pic.h source/io.h source/cpu.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+source/desktop.o: source/desktop.c source/desktop.h source/scheduler.h source/pmm.h source/kernel.h drivers/graphics.h drivers/mouse.h drivers/keyboard.h drivers/timer.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+VNC_DISPLAY ?= 82
+
+.PHONY: run-vnc
+
+run-vnc: $(ISO)
+	$(QEMU) -display none -vga std -vnc 127.0.0.1:$(VNC_DISPLAY),password=on -monitor stdio -boot d -cdrom $(ISO) -m 32

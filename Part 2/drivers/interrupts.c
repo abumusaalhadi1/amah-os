@@ -2,6 +2,7 @@
 #include "interrupts.h"
 #include "pic.h"
 #include "keyboard.h"
+#include "mouse.h"
 #include "timer.h"
 #include "hardware_interrupt_enabler.h"
 #include "../source/io.h"
@@ -9,6 +10,7 @@
 #define IDT_ENTRIES 256
 #define TIMER_INTERRUPT 32
 #define KEYBOARD_INTERRUPT 33
+#define MOUSE_INTERRUPT 44
 
 static struct IDTDescriptor idt[IDT_ENTRIES];
 
@@ -47,6 +49,9 @@ void interrupts_install_idt(void)
     idt_set_gate(KEYBOARD_INTERRUPT,
                  (u32int)interrupt_handler_33);
 
+    idt_set_gate(MOUSE_INTERRUPT,
+                 (u32int)interrupt_handler_44);
+
     struct IDTPointer idt_pointer;
     idt_pointer.limit = sizeof(idt) - 1;
     idt_pointer.base = (u32int)&idt[0];
@@ -66,15 +71,33 @@ void interrupt_handler(u32int interrupt)
     {
         timer_interrupt();
     }
-    else if (interrupt == KEYBOARD_INTERRUPT)
-    {
-        while (inb(0x64) & 0x01)
-        {
-            u8int scan_code = keyboard_read_scan_code();
-            char character = keyboard_scan_code_to_ascii(scan_code);
 
-            if (character != 0)
-                keyboard_buffer_put(character);
+    else if (interrupt == KEYBOARD_INTERRUPT ||
+             interrupt == MOUSE_INTERRUPT)
+    {
+        unsigned int i;
+
+        for (i = 0; i < 32; i++) {
+            u8int status = inb(0x64);
+            u8int data;
+
+            if (!(status & 1))
+                break;
+
+            data = inb(0x60);
+
+            if (status & 0xC0)
+                continue;
+
+            if (status & 0x20) {
+                mouse_receive(data);
+            } else {
+                char character =
+                    keyboard_scan_code_to_ascii(data);
+
+                if (character)
+                    keyboard_buffer_put(character);
+            }
         }
     }
 
