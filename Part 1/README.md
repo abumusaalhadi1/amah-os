@@ -16,7 +16,6 @@
   - [Task 1 — Starting a Tiny OS](#task-1--starting-a-tiny-os)
   - [Task 2 — Calling C Functions from Assembly](#task-2--calling-c-functions-from-assembly)
   - [Task 3 — Implementing a Framebuffer Driver](#task-3--implementing-a-framebuffer-driver)
-- [Completed Tasks](#completed-tasks)
 - [Advanced Features](#advanced-features)
   - [Automatic framebuffer scrolling](#automatic-framebuffer-scrolling)
   - [Signed integer conversion](#signed-integer-conversion)
@@ -371,13 +370,6 @@ The tests produced the expected output.
 ![Task 3 scrolling test](screenshots/19-task3-framebuffer-scrolling.png)
 
 ---
-## Completed Tasks
-
-- [x] Task 1 — Starting a Tiny OS
-- [x] Task 2 — Calling C Functions from Assembly
-- [x] Task 3 — Framebuffer Driver
-- [x] Task 4 — Complete documentation and final review
-
 ## Advanced Features
 
 ### Automatic framebuffer scrolling
