@@ -1,4 +1,5 @@
 #include "desktop.h"
+#include "desktop_apps.h"
 #include "scheduler.h"
 #include "pmm.h"
 #include "kernel.h"
@@ -16,7 +17,7 @@
 #define DARK  RGB(12, 20, 32)
 #define EDGE  RGB(62, 85, 110)
 
-#define APP_COUNT 2
+#define APP_COUNT 5
 #define TASKBAR_Y 448
 #define GRAPH_SAMPLES 24
 
@@ -34,10 +35,14 @@ struct window {
 
 static struct window windows[APP_COUNT] = {
     {"Task Manager", 152, 48, 470, 374, WINDOW_VISIBLE},
-    {"System Information", 16, 208, 278, 216, WINDOW_CLOSED}
+    {"System Information", 16, 208, 278, 216, WINDOW_CLOSED},
+    {"Terminal", 130, 10, 364, 246, WINDOW_CLOSED},
+    {"Calculator", 390, 265, 240, 180, WINDOW_CLOSED},
+    {"Memory Lab", 10, 255, 290, 185, WINDOW_CLOSED}
 };
 
 static int front = 0;
+static int z_order[APP_COUNT] = {0, 1, 2, 3, 4};
 static int dragging = -1;
 static int drag_x;
 static int drag_y;
@@ -117,24 +122,49 @@ static void sample_cpu(unsigned int value)
     cpu_history[GRAPH_SAMPLES - 1] = value;
 }
 
+static void update_front(void)
+{
+    int i;
+
+    front = -1;
+
+    for (i = APP_COUNT - 1; i >= 0; i--) {
+        if (windows[z_order[i]].state == WINDOW_VISIBLE) {
+            front = z_order[i];
+            return;
+        }
+    }
+}
+
 static void open_window(int id)
 {
+    int i;
+    int position = 0;
+
     windows[id].state = WINDOW_VISIBLE;
+
+    for (i = 0; i < APP_COUNT; i++)
+        if (z_order[i] == id)
+            position = i;
+
+    for (i = position; i < APP_COUNT - 1; i++)
+        z_order[i] = z_order[i + 1];
+
+    z_order[APP_COUNT - 1] = id;
     front = id;
 }
 
 static void hide_window(int id, enum window_state state)
 {
-    int other = 1 - id;
-
     windows[id].state = state;
 
     if (dragging == id)
         dragging = -1;
 
-    if (front == id)
-        front = windows[other].state == WINDOW_VISIBLE
-                ? other : -1;
+    if (state == WINDOW_CLOSED)
+        apps_close(id);
+
+    update_front();
 }
 
 static void draw_background(void)
@@ -154,25 +184,27 @@ static void draw_background(void)
 
 static void draw_icon(int y, int id)
 {
-    gfx_rect(40, y, 48, 42, PANEL);
-    gfx_border(40, y, 48, 42, CYAN);
+    static const char *labels[] = {
+        "Task Manager", "System Info", "Terminal",
+        "Calculator", "Memory Lab"
+    };
+
+    static const char *symbols[] = {
+        "T", "i", ">", "+", "M"
+    };
+
+    gfx_rect(40, y, 48, 40, PANEL);
+    gfx_border(40, y, 48, 40, CYAN);
 
     if (id == 0) {
-        gfx_rect(47, y + 25, 7, 10, GREEN);
-        gfx_rect(58, y + 16, 7, 19, GREEN);
-        gfx_rect(69, y + 7, 7, 28, CYAN);
-
-        gfx_text(16, y + 47,
-                 "Task Manager", WHITE, 1);
+        gfx_rect(47, y + 24, 7, 10, GREEN);
+        gfx_rect(58, y + 15, 7, 19, GREEN);
+        gfx_rect(69, y + 6, 7, 28, CYAN);
     } else {
-        gfx_text(56, y + 5, "i", CYAN, 2);
-
-        gfx_text(32, y + 47,
-                 "System", WHITE, 1);
-
-        gfx_text(16, y + 63,
-                 "Information", WHITE, 1);
+        gfx_text(56, y + 4, symbols[id], CYAN, 2);
     }
+
+    gfx_text(16, y + 44, labels[id], WHITE, 1);
 }
 
 static void draw_frame(int id)
@@ -366,41 +398,41 @@ static void draw_window(
 
     if (id == 0)
         draw_task_manager(snapshot);
-    else
+    else if (id == 1)
         draw_system_information(mouse);
+    else
+        apps_draw(id, windows[id].x + 12,
+                  windows[id].y + 37);
 }
 
 static void draw_taskbar(void)
 {
+    static const char *labels[] = {
+        "Tasks", "Sys Info", "Terminal", "Calc", "Memory"
+    };
+
     int i;
 
     gfx_rect(0, TASKBAR_Y, GFX_WIDTH, 32,
              RGB(15, 24, 37));
 
     gfx_line(0, TASKBAR_Y, 639, TASKBAR_Y, EDGE);
-
-    gfx_text(12, 456, "AMAH", CYAN, 1);
+    gfx_text(10, 456, "AMAH", CYAN, 1);
 
     for (i = 0; i < APP_COUNT; i++) {
-        int x = 80 + i * 160;
+        int x = 64 + i * 114;
 
-        gfx_rect(x, 452, 150, 24,
-                 windows[i].state == WINDOW_VISIBLE
-                 && front == i
-                 ? RGB(36, 85, 125)
-                 : PANEL);
+        gfx_rect(x, 452, 110, 24,
+                 windows[i].state == WINDOW_VISIBLE &&
+                 front == i
+                 ? RGB(36, 85, 125) : PANEL);
 
-        gfx_border(x, 452, 150, 24, EDGE);
-
-        gfx_text(x + 8, 456,
-                 i == 0 ? "Task Manager" : "System Info",
-                 WHITE, 1);
+        gfx_border(x, 452, 110, 24, EDGE);
+        gfx_text(x + 8, 456, labels[i], WHITE, 1);
 
         if (windows[i].state != WINDOW_CLOSED)
-            gfx_rect(x + 5, 473, 140, 2, CYAN);
+            gfx_rect(x + 5, 473, 100, 2, CYAN);
     }
-
-    gfx_text(506, 456, "AMAH OS 2.0", MUTED, 1);
 }
 
 static void draw_cursor(int x, int y)
@@ -420,13 +452,12 @@ static void draw_cursor(int x, int y)
 
 static void handle_click(int x, int y)
 {
-    int order[APP_COUNT];
     int i;
 
     if (y >= TASKBAR_Y) {
         for (i = 0; i < APP_COUNT; i++) {
-            if (inside(x, y, 80 + i * 160,
-                       452, 150, 24)) {
+            if (inside(x, y, 64 + i * 114,
+                       452, 110, 24)) {
 
                 if (front == i &&
                     windows[i].state == WINDOW_VISIBLE)
@@ -441,18 +472,15 @@ static void handle_click(int x, int y)
         return;
     }
 
-    order[0] = front >= 0 ? front : 0;
-    order[1] = 1 - order[0];
-
-    for (i = 0; i < APP_COUNT; i++) {
-        int id = order[i];
+    for (i = APP_COUNT - 1; i >= 0; i--) {
+        int id = z_order[i];
         struct window *w = &windows[id];
 
         if (w->state != WINDOW_VISIBLE ||
             !inside(x, y, w->x, w->y, w->w, w->h))
             continue;
 
-        front = id;
+        open_window(id);
 
         if (inside(x, y, w->x + w->w - 26,
                    w->y + 4, 22, 20)) {
@@ -471,16 +499,21 @@ static void handle_click(int x, int y)
             dragging = id;
             drag_x = x - w->x;
             drag_y = y - w->y;
+        } else {
+            apps_click(id, x - w->x - 12,
+                       y - w->y - 37);
         }
 
         return;
     }
 
-    if (inside(x, y, 10, 76, 126, 68))
-        open_window(0);
-
-    if (inside(x, y, 10, 160, 126, 84))
-        open_window(1);
+    for (i = 0; i < APP_COUNT; i++) {
+        if (inside(x, y, 10, 76 + i * 70,
+                   126, 64)) {
+            open_window(i);
+            return;
+        }
+    }
 }
 
 static void render(
@@ -491,15 +524,11 @@ static void render(
 
     draw_background();
 
-    draw_icon(76, 0);
-    draw_icon(160, 1);
+    for (i = 0; i < APP_COUNT; i++)
+        draw_icon(76 + i * 70, i);
 
     for (i = 0; i < APP_COUNT; i++)
-        if (i != front)
-            draw_window(i, snapshot, mouse);
-
-    if (front >= 0)
-        draw_window(front, snapshot, mouse);
+        draw_window(z_order[i], snapshot, mouse);
 
     draw_taskbar();
     draw_cursor(mouse->x, mouse->y);
@@ -561,7 +590,15 @@ void desktop_run(void)
         }
 
         while (keyboard_try_getc(&key)) {
-            if (key == '1')
+            if (key >= KEY_F1 && key <= KEY_F5)
+                open_window(key - KEY_F1);
+            else if (key == KEY_F6 && front >= 0)
+                hide_window(front, WINDOW_MINIMISED);
+            else if (key == KEY_F7 && front >= 0)
+                hide_window(front, WINDOW_CLOSED);
+            else if (front >= APP_TERMINAL)
+                apps_key(front, key);
+            else if (key == '1')
                 open_window(0);
             else if (key == '2')
                 open_window(1);

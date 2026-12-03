@@ -7,7 +7,7 @@ QEMU = qemu-system-i386
 KERNEL = kernel.elf
 ISO = os.iso
 
-OBJECTS = source/loader.o source/kmain.o source/kernel.o source/pmm.o source/scheduler.o source/task_manager.o source/graphics_demo.o drivers/graphics.o source/desktop.o drivers/mouse.o drivers/exception_asm.o drivers/timer.o \
+OBJECTS = source/loader.o source/kmain.o source/kernel.o source/pmm.o source/scheduler.o source/task_manager.o source/graphics_demo.o drivers/graphics.o source/desktop.o source/desktop_apps.o drivers/mouse.o drivers/exception_asm.o drivers/timer.o \
           source/terminal.o \
           source/io.o \
           drivers/framebuffer.o \
@@ -114,7 +114,7 @@ run-gfx: $(ISO)
 drivers/mouse.o: drivers/mouse.c drivers/mouse.h drivers/graphics.h drivers/pic.h source/io.h source/cpu.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
-source/desktop.o: source/desktop.c source/desktop.h source/scheduler.h source/pmm.h source/kernel.h drivers/graphics.h drivers/mouse.h drivers/keyboard.h drivers/timer.h
+source/desktop.o: source/desktop.c source/desktop_apps.h source/desktop.h source/scheduler.h source/pmm.h source/kernel.h drivers/graphics.h drivers/mouse.h drivers/keyboard.h drivers/timer.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 VNC_DISPLAY ?= 82
@@ -123,3 +123,6 @@ VNC_DISPLAY ?= 82
 
 run-vnc: $(ISO)
 	$(QEMU) -display none -vga std -vnc 127.0.0.1:$(VNC_DISPLAY),password=on -monitor stdio -boot d -cdrom $(ISO) -m 32
+
+source/desktop_apps.o: source/desktop_apps.c source/desktop_apps.h source/scheduler.h source/pmm.h drivers/graphics.h drivers/timer.h
+	$(CC) $(CFLAGS) -c $< -o $@

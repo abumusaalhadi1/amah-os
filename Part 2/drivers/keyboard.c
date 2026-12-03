@@ -73,6 +73,13 @@ char keyboard_scan_code_to_ascii(u8int scan_code)
 
     switch (code)
     {
+        case 0x3B: return KEY_F1;
+        case 0x3C: return KEY_F2;
+        case 0x3D: return KEY_F3;
+        case 0x3E: return KEY_F4;
+        case 0x3F: return KEY_F5;
+        case 0x40: return KEY_F6;
+        case 0x41: return KEY_F7;
         case 0x02: character = '1'; break;
         case 0x03: character = '2'; break;
         case 0x04: character = '3'; break;
