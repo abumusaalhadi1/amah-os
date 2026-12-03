@@ -10,3 +10,5 @@ os.iso
 logQ.txt
 # Generated ISO boot kernel in each part
 **/iso/boot/kernel.elf
+
+__pycache__/

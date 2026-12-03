@@ -1,8 +1,71 @@
-# Operating Systems — Worksheet 2
+# Worksheet 2 Part 1 — Starting a Tiny OS
 
-**Module:** Operating Systems
+| Information | Details |
+|---|---|
+| Module | Operating Systems |
+| Module Code | UFCFWK-15-2 |
+| Student Name | Md Abu Musa Al Hadi |
+| Student ID | 25060302 |
+| Worksheet | Worksheet 2 Part 1 |
 
-**Course:** UWE Bristol — BSc (Hons) Computer Science
+## Table of Contents
+
+- [Repository structure](#repository-structure)
+- [Project Overview](#project-overview)
+- [Part 1 — Building a Tiny Operating System](#part-1--building-a-tiny-operating-system)
+  - [Task 1 — Starting a Tiny OS](#task-1--starting-a-tiny-os)
+  - [Task 2 — Calling C Functions from Assembly](#task-2--calling-c-functions-from-assembly)
+  - [Task 3 — Implementing a Framebuffer Driver](#task-3--implementing-a-framebuffer-driver)
+- [Completed Tasks](#completed-tasks)
+- [Advanced Features](#advanced-features)
+  - [Automatic framebuffer scrolling](#automatic-framebuffer-scrolling)
+  - [Signed integer conversion](#signed-integer-conversion)
+  - [Framebuffer function reference](#framebuffer-function-reference)
+- [Build verification](#build-verification)
+
+## Repository structure
+
+```text
+Part 1/
+  source/
+    io.asm
+    kmain.c
+    link.ld
+    loader.asm
+  drivers/
+    framebuffer.c
+    framebuffer.h
+  iso/
+    boot/
+      grub/
+        menu.lst
+        stage2_eltorito
+  screenshots/
+    01-project-structure.png
+    02-loader-assembly.png
+    03-nasm-compilation.png
+    04-linker-script.png
+    05-kernel-linking-1.png
+    06-kernel-linking-2.png
+    07-multiboot-kernel-build.png
+    08-grub-configuration.png
+    09-iso-creation.png
+    10-grub-kernel-load.png
+    11-eax-verification.png
+    12-task2-loader-stack.png
+    13-task2-c-functions.png
+    14-task2-build.png
+    15-task2-qemu-test.png
+    16-task2-gdb-results.png
+    17-task3-framebuffer-test.png
+    18-task3-colour-cursor-test.png
+    19-task3-framebuffer-scrolling.png
+  Makefile
+  README.md
+```
+
+Generated object files, ELF binaries and ISO images are omitted.
+
 **Repository:** `worksheet2_25060302`  
 
 ## Project Overview
@@ -314,3 +377,78 @@ The tests produced the expected output.
 - [x] Task 2 — Calling C Functions from Assembly
 - [x] Task 3 — Framebuffer Driver
 - [x] Task 4 — Complete documentation and final review
+
+## Advanced Features
+
+### Automatic framebuffer scrolling
+
+When the cursor reaches the end of the VGA text screen,
+existing rows are copied upward and the last row is cleared.
+This preserves earlier output instead of clearing the entire screen.
+
+Source: [`drivers/framebuffer.c`](drivers/framebuffer.c)
+
+```c
+static void fb_scroll(void)
+{
+    unsigned int i;
+
+    for (i = 0; i < (FB_HEIGHT - 1) * FB_WIDTH * 2; i++)
+    {
+        framebuffer[i] = framebuffer[i + FB_WIDTH * 2];
+    }
+
+    for (i = (FB_HEIGHT - 1) * FB_WIDTH;
+         i < FB_HEIGHT * FB_WIDTH; i++)
+    {
+        framebuffer[i * 2] = ' ';
+        framebuffer[i * 2 + 1] = colour;
+    }
+```
+
+
+### Signed integer conversion
+
+Negative integer magnitudes are converted using unsigned
+arithmetic to avoid signed overflow, including INT_MIN.
+
+Source: [`drivers/framebuffer.c`](drivers/framebuffer.c)
+
+```c
+if (number < 0)
+{
+    fb_write("-", 1);
+    value = 0u - (unsigned int)number;
+}
+else
+{
+    value = (unsigned int)number;
+}
+
+do
+```
+
+
+### Framebuffer function reference
+
+| Function | Inputs | Purpose |
+|---|---|---|
+| fb_move | x and y | Bounded cursor positioning |
+| fb_set_colour | Foreground and background | VGA colour attribute |
+| fb_clear | None | Clears screen and resets cursor |
+| fb_write | Buffer and length | Writes text with scrolling |
+| fb_write_number | Signed integer | Converts integer to decimal |
+| fb_scroll | None | Scrolls existing rows |
+| fb_update_cursor | None | Updates hardware cursor |
+
+All framebuffer functions above return void.
+
+Part 1 is retained as the independent bootloader and
+framebuffer foundation. Advanced multitasking and graphical
+features are implemented in Part 2.
+
+## Build verification
+
+The final regression suite verified the Part 1 ELF format,
+Multiboot header, symbol resolution and ISO generation.
+The original runtime screenshots are retained above.

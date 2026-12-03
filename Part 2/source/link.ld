@@ -28,6 +28,8 @@ SECTIONS
     .bss ALIGN(0x1000) :
     {
         *(COMMON)
-        *(.bss)
+        *(.bss*)
     } :data
+
+    kernel_end = ALIGN(4096);
 }
